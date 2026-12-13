@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+*.work.txt
+*.manifest.json
+*.changes.json
+*_polished.docx
+*_backup.docx
+.DS_Store
