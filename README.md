@@ -2,6 +2,8 @@
 
 面向中文文科论文的润色 skill，重点服务高校思政类课程论文：思政、马原、毛概、习概、史纲、形势与政策，也适用于马克思主义理论、党史党建、文化研究方向。
 
+> **不想装任何东西？** 直接复制 [`prompts/general.md`](prompts/general.md) 里的提示词，粘到豆包 / Kimi / DeepSeek / ChatGPT 就能用。
+
 ## 它解决什么问题
 
 市面上的论文润色工具默认英文理工科，对红课论文真正的失分点几乎没有覆盖：政治表述不规范、原著材料缺失、政策复述当论证、套壳结构。
@@ -34,6 +36,8 @@
 
 ```
 SKILL.md                          # 主流程、底线、强度三档、输出格式、交付前自查
+prompts/
+  general.md                      # 通用版提示词（粘贴即用，含极简版）
 references/
   terminology.md                  # 政治表述与术语核对表
   discipline-notes.md             # 四门课的概念体系与常见学理问题
@@ -44,37 +48,44 @@ scripts/
   polish_docx.py                  # 按段落读写 docx，保留格式
 ```
 
-## 安装
+## 三种用法，按你的工具选
 
-复制到 skills 目录即可（ZCode / Claude Code 风格的 skill）：
+### 用法一：粘贴提示词（最简单，任何 AI 都能用）
 
-```bash
-git clone https://github.com/<your-name>/sizheng-paper-polish.git
-cp -r sizheng-paper-polish ~/.zcode/skills/
-# Windows: C:\Users\<用户名>\.zcode\skills\sizheng-paper-polish
-```
+不需要装任何东西。打开 [`prompts/general.md`](prompts/general.md)，把里面的提示词整段复制，粘到豆包 / Kimi / DeepSeek / 通义 / ChatGPT / Claude，再粘你的论文正文。
 
-调用方式：直接说"润色这篇论文""看看这篇思政论文"，或显式 `/sizheng-paper-polish`。
+嫌长就用该文件文末的「极简版」，三十行。
 
-## 直接读写 Word
-
-不必转成纯文本。脚本按段落做字符级 diff，只重建被改动的 run：
+### 用法二：作为 Agent skill 安装（ZCode / Claude Code / Codex）
 
 ```bash
-PY="$(command -v zcode-python || command -v python3)"
-S="~/.zcode/skills/sizheng-paper-polish/scripts/polish_docx.py"
-
-"$PY" "$S" extract 论文.docx              # 导出 论文.work.txt
-# 编辑 论文.work.txt
-"$PY" "$S" apply 论文.docx 论文.work.txt   # 写出 论文_polished.docx
-"$PY" "$S" verify 论文_polished.docx 论文.work.txt
+git clone https://github.com/xiaoju-yang/sizheng-paper-polish.git
+cp -r sizheng-paper-polish ~/.zcode/skills/     # ZCode
+cp -r sizheng-paper-polish ~/.claude/skills/    # Claude Code
 ```
 
-保留的东西：标题样式、加粗斜体、字体字号、页下注（含脚注编号标记）、图片、表格。
-不碰的东西：段落样式、缩进、行距、对齐。
-跳过并报告：含未接受修订标记或内容控件的段落。
+Windows 对应 `C:\Users\<用户名>\.zcode\skills\`。装好后直接说"润色这篇思政论文"，或显式 `/sizheng-paper-polish` 调用。
 
-依赖 `python-docx` 与 `lxml`。
+### 用法三：只改 Word 文件（不换写作工具）
+
+如果你只想在现有 Word 稿上改，用 `scripts/polish_docx.py` 就够了，不需要模型会自动加载 skill：
+
+```bash
+python3 scripts/polish_docx.py extract 论文.docx
+# 用任意编辑器改 论文.work.txt
+python3 scripts/polish_docx.py apply 论文.docx 论文.work.txt
+python3 scripts/polish_docx.py verify 论文_polished.docx 论文.work.txt
+```
+
+详见 [`references/docx-workflow.md`](references/docx-workflow.md)。
+
+不必把 Word 转成纯文本。脚本按段落做字符级 diff，只重建被改动的 run：
+
+- 保留：标题样式、加粗斜体、字体字号、页下注（含脚注编号标记）、图片、表格
+- 不碰：段落样式、缩进、行距、对齐
+- 跳过并报告：含未接受修订标记或内容控件的段落
+
+依赖 `python-docx` 与 `lxml`：`pip install python-docx lxml`
 
 ## 边界
 
