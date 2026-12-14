@@ -2,22 +2,23 @@
 
 用户给的是 Word 文件路径时走这条流程。不要用 `cat`/`pandoc` 转成纯文本再改——那样会把脚注、上标、标题样式全丢掉，写回去还要重排。
 
-脚本：`scripts/polish_docx.py`（依赖 python-docx 与 lxml，通常已预装）
+脚本：`scripts/polish_docx.py`（依赖 `python-docx` 与 `lxml`，未安装时执行 `pip install python-docx lxml`）
 
-## 三步
+## 四步（先预检，再读写）
 
 ```bash
-PY="$(command -v zcode-python || command -v python3)"
-SCRIPT="<skill目录>/scripts/polish_docx.py"
+# Windows 可用 python，macOS / Linux 可用 python3
+# 0. 先做确定性预检（政治表述硬错 + AI 句式计数）
+python <skill目录>/scripts/polish_docx.py check 论文.docx
 
 # 1. 导出工作稿（正文 + 表格 + 脚注，按段落编号）
-"$PY" "$SCRIPT" extract 论文.docx
+python <skill目录>/scripts/polish_docx.py extract 论文.docx
 
 # 2. 编辑 论文.work.txt（见下方格式），然后用脚本写回
-"$PY" "$SCRIPT" apply 论文.docx 论文.work.txt
+python <skill目录>/scripts/polish_docx.py apply 论文.docx 论文.work.txt
 
 # 3. 核对写回结果
-"$PY" "$SCRIPT" verify 论文_polished.docx 论文.work.txt
+python <skill目录>/scripts/polish_docx.py verify 论文_polished.docx 论文.work.txt
 ```
 
 输出：
@@ -50,7 +51,7 @@ SCRIPT="<skill目录>/scripts/polish_docx.py"
 
 - **加粗、斜体、字体、字号、上标**：未改动的片段原样保留。
 - **改写出来的文字**：统一用该段“主格式”（占字数最多的那份 run 格式）。这样不会因为 diff 恰好匹配到加粗词里的一个字，把半句话染成加粗。代价是整段只有一个加粗词、而该词被改写时，可能丢加粗——比染黑半句好。
-- **脚注引用号、域代码、图形、超链接**：当作不可拆的原子元素，原样搬过去；脚注里的编号标记（①）永远保留。
+- **脚注引用号、域代码、图形、超链接**：当作不可拆的原子元素，不会混入可编辑文字中重复写回，且改写段落时按原锚点位置精确保留，不会漂移到段末；脚注里的编号标记（①）永远保留。
 - **段落样式、缩进、行距、对齐**：完全不碰，只改文字。
 
 ## 哪些段落不会自动改
@@ -78,7 +79,7 @@ SCRIPT="<skill目录>/scripts/polish_docx.py"
 soffice --headless --convert-to docx 旧文件.doc
 ```
 
-**报 `No module named docx`**：`"$PY" -m pip install python-docx lxml`，或改用系统 Python。
+**报 `No module named docx`**：运行 `python -m pip install python-docx lxml`。
 
 **脚注全没了**：检查是不是用了 `--in-place` 之前手动复制过文件；脚本只改文字，不会删脚注，除非某段被 `DEL` 且脚注只被那一段引用。
 
